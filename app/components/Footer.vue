@@ -22,7 +22,7 @@ const toggleFastModal = () => {
   <footer class="footer">
     <div class="container footer__container">
       <section class="footer__left">
-        <h2 class="footer__heading">ДЖАЗ СИНЕМА</h2>
+        <h2 class="footer__heading">ДЖАЗ КИНО</h2>
 
         <address class="footer__address">
           Магнитогорск, Герцена, 6 <br/> ТРК Джаз Молл
