@@ -32,7 +32,7 @@ const toggleModal = () => {
         </svg>
         Номер брони {{ reservationStore.GET_RESERVATION_PARAMS.numberReservation }}
       </div>
-      <p class="modals__warning">* Бронь снимается автоматически за 20 минут до начала сеанса</p>
+      <p class="modals__warning">* Бронь снимается автоматически за 30 минут до начала сеанса</p>
       </modalsBaseModal>
 </template>
 
