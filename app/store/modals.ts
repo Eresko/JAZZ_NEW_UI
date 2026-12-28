@@ -19,6 +19,7 @@ interface ModalState {
     preloader: boolean;
     mobileMenu: boolean;
     paidPublishedModal:boolean;
+    seatNotSelectedModal: boolean;
 }
 
 export const useModalStore = defineStore('Modal', {
@@ -40,7 +41,8 @@ export const useModalStore = defineStore('Modal', {
         qrModal: false,
         preloader: false,
         mobileMenu: false,
-        paidPublishedModal: false
+        paidPublishedModal: false,
+        seatNotSelectedModal: false,
     }),
 
     getters: {
@@ -135,6 +137,10 @@ export const useModalStore = defineStore('Modal', {
         TOGGLE_PAID_PUBLISHED_MODAL() {
             this.paidPublishedModal = !this.paidPublishedModal;
         },
+        TOGGLE_SEAT_NOT_SELECTED_MODAL() {
+            this.seatNotSelectedModal = !this.seatNotSelectedModal;
+        },
+
 
         SET_AUTH_MODAL(value: boolean) {
             this.authModal = value;

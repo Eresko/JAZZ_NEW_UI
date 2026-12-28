@@ -46,25 +46,29 @@ const validateEmail = (email: string) => {
           /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
       );
 };
-const paidMoney = () => {
+const pushkinAvailable = computed(() => {
+  const schedule = currentScheduleStore.GET_FETCH_CURRENT_SCHEDULE
+  return Boolean(schedule?.is_pushkin && schedule?.pro_culture_event_id)
+})
+const pushkinBlocked = computed(() => film.selectedSeatCount > 1)
+
+const paidMoney = (method: 'tbank' | 'tbank_pushkin' = 'tbank') => {
   if (!guestEmail.value || !validateEmail(guestEmail.value)) {
     emailError.value = true
     return
-  } else {
-    emailError.value = false
   }
+  if (method === 'tbank_pushkin' && pushkinBlocked.value) return
+  emailError.value = false
   const ids = film.selectedSeat.map(item => item.item.id)
-
-  const query = {
+  paidStore.SET_PUBLISHED_PAID_NOT_SELECT({
     idPerformance: String(film.performanceId),
     zalId: parseInt(currentScheduleStore.schedule.StructureElementID),
     selectIds: ids,
     datePerformance: film.date,
     email: guestEmail.value,
-    dev: true
-  }
-
-  paidStore.SET_PUBLISHED_PAID_NOT_SELECT(query)
+    dev: true,
+    paymentMethod: method
+  })
 }
 
 const toggleModal = () => {
@@ -157,9 +161,15 @@ const payCard = () => {
         <span>{{ film.price * film.selectedSeatCount }} ₽</span>
       </div>
 
-      <BaseButton @onClick="paidMoney">
-        Оплатить как гость
+      <BaseButton @onClick="() => paidMoney('tbank')">
+        Оплатить
       </BaseButton>
+      <div v-if="pushkinAvailable" class="pushkin-payment">
+        <BaseButton class="pushkin-payment__button" @onClick="() => paidMoney('tbank_pushkin')">
+          ПУШКИНСКАЯ КАРТА
+        </BaseButton>
+        <p v-if="pushkinBlocked" class="pushkin-payment__warning">По Пушкинской карте можно оформить только 1 билет за одну покупку</p>
+      </div>
 
       <!-- Блок предложения авторизации -->
       <div class="modals__auth-offer">
@@ -171,9 +181,12 @@ const payCard = () => {
 </template>
 
 <style lang="scss" scoped>
-
-
 .modals {
+  .pushkin-payment { margin-top: 14px; text-align: center; }
+  .pushkin-payment__button { width: 100%; padding: 12px 20px; background: transparent; border: 1px solid #01BDF9; color: #01BDF9; line-height: 1.2; white-space: nowrap; }
+  .pushkin-payment__warning { margin: 8px 0 0; color: #ff6b6b; font-size: 13px; line-height: 16px; text-align: center; }
+
+
   &__guest-input {
     width: 100%;
     background: transparent;

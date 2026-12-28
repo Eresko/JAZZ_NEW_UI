@@ -19,6 +19,7 @@ const modalStore = useModalStore();
     <ModalsAuthorizationSuccess  v-if="modalStore.authSuccess" />
     <ModalsPay  v-if="modalStore.paidModal" />
     <ModalsPublishedPay  v-if="modalStore.paidPublishedModal" />
+    <ModalsSeatNotSelected v-if="modalStore.seatNotSelectedModal" />
     <ModalsPayCompleted  v-if="modalStore.modalsPayCompleted" />
     <ModalsPaidNotSuccess  v-if="modalStore.paidNotSuccess" />
     <ModalsPaymentWithBonus  v-if="modalStore.paymentWithBonus" />

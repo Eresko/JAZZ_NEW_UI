@@ -12,6 +12,8 @@ interface CurrentSchedule {
     zal: string;
     timestamp: string;
     id: string | null;
+    is_pushkin: boolean;
+    pro_culture_event_id: number | string | null;
 }
 
 export const useCurrentScheduleStore  = defineStore<'CurrentSchedule', HallPlanState>('CurrentSchedule', {

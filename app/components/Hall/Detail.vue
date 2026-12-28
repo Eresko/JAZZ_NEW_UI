@@ -60,6 +60,10 @@ const salesAllowed = computed(() => {
   }
   return privelegePerformanceStore.privelege_performance?.salesAllowed ?? false
 })
+const pushkinAvailable = computed(() => {
+  const film = currentScheduleStore.GET_FETCH_CURRENT_SCHEDULE
+  return Boolean(film?.is_pushkin && film?.pro_culture_event_id)
+})
 
 const selectedSeatFromParent = computed(() => {
   return selectedSeatStore.GET_SELECTED_COUNT(parseInt(props.schemeHall.performanceId))
@@ -85,6 +89,10 @@ const hallConstant = reactive([
     {colspan:26,rowMax:6,additional:6,colspanExit:16,imgExit:"hall_7_stairs.png"},
     ])
 const reservation = async () => {
+  if (selectedSeatFromParent.value == 0) {
+    modalStore.TOGGLE_SEAT_NOT_SELECTED_MODAL()
+    return
+  }
   if (!auth.value) {
     modalStore.TOGGLE_FAST_REG_MODAL()
     return
@@ -110,22 +118,34 @@ const reservationId = computed(() => {
   return ''
 });
 
-watchEffect( async () => {
-  if (reservationId.value !== undefined && reservationId.value !== null && reservationId.value !== '') {
-    let film = await currentScheduleStore.GET_FETCH_CURRENT_SCHEDULE
-    await reservationStore.SET_RESERVATION_PARAMS_STORAGE(
-        parseInt(film.performanceId),
-        film.name,
-        film.dateTime,
-        film.time,
-        film.price,
-        film.zal,
-        film.zalId
-    )
-    paidStore.CHECK_PAY(reservationId.value)
+watchEffect(async () => {
+  if (reservationId.value === undefined || reservationId.value === null || reservationId.value === '') {
+    return
   }
+
+  if (route.query.fail !== undefined && route.query.fail !== null) {
+    modalStore.SET_PAY_COMPLETED_MODAL(false)
+    modalStore.SET_PAID_NOT_SUCESS_MODAL(true)
+    return
+  }
+
+  const film = await currentScheduleStore.GET_FETCH_CURRENT_SCHEDULE
+  await reservationStore.SET_RESERVATION_PARAMS_STORAGE(
+      parseInt(film.performanceId),
+      film.name,
+      film.dateTime,
+      film.time,
+      film.price,
+      film.zal,
+      film.zalId
+  )
+  await paidStore.CHECK_PAY(reservationId.value)
 });
 const pay = async () => {
+  if (selectedSeatFromParent.value == 0) {
+    modalStore.TOGGLE_SEAT_NOT_SELECTED_MODAL()
+    return
+  }
   let film = currentScheduleStore.GET_FETCH_CURRENT_SCHEDULE
   if ((!auth.value) && (film.isPublicSellable)) {
     console.log("UP",film);
@@ -183,6 +203,7 @@ const getSeat =  () => {
       <table class="hall__table">
         <caption class="hall__table-title">
           Выберите места в зале
+          <span v-if="pushkinAvailable" class="pushkin-badge">Пушкинская карта</span>
           <img class="touch-hall" :src="touch" alt="проведи влево-вправо">
         </caption>
 
@@ -275,9 +296,9 @@ const getSeat =  () => {
       </div>
 
       <div class="hall__buy">
-        <button :disabled="selectedSeatFromParent == 0" class="hall__btn hall__btn-reserv" @click="reservation">Забронировать</button>
+        <button class="hall__btn hall__btn-reserv" @click="reservation">Забронировать</button>
 
-        <button :disabled="selectedSeatFromParent == 0" class="hall__btn hall__btn-buy" @click="pay" v-if="salesAllowed">Купить</button>
+        <button class="hall__btn hall__btn-buy" @click="pay" v-if="salesAllowed">Купить</button>
 
       </div>
     </div>
@@ -285,6 +306,18 @@ const getSeat =  () => {
   </transition>
 </template>
 <style lang="scss" scoped>
+.pushkin-badge {
+  display: inline-block;
+  margin-left: 12px;
+  padding: 4px 9px;
+  border-radius: 12px;
+  color: #161616;
+  background: #f5c542;
+  font-size: 12px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
 .hall-fade-enter-active {
   transition: opacity .35s ease, transform .35s ease;
 }

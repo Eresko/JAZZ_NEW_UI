@@ -9,7 +9,17 @@ import { useOperationStore } from '@/store/operation'
 
 interface PaidState {
     paid: string[];
-    qr:string
+    qr: string;
+}
+
+interface PaymentRegistrationPayload {
+    idPerformance: string;
+    zalId: number;
+    selectIds: number[];
+    datePerformance?: string;
+    email?: string;
+    dev?: boolean;
+    paymentMethod?: 'tbank' | 'tbank_pushkin';
 }
 
 export const usePaidStore = defineStore('Paid', {
@@ -21,7 +31,7 @@ export const usePaidStore = defineStore('Paid', {
         GET_PAID: (state): PaidState => state.paid,
     },
     actions: {
-        async SET_PAID_NOT_SELECT(val) {
+        async SET_PAID_NOT_SELECT(val: PaymentRegistrationPayload) {
             const modalStore = useModalStore()
             modalStore.TOGGLE_PRELOADER_MODAL()
             try {
@@ -75,14 +85,20 @@ export const usePaidStore = defineStore('Paid', {
                         }
                     }
                 )
-                if (data) {
-                   let testSeat = operationStore.CREATE_TEXT_SEATS(data.seats,data.nameHall)
-                    reservationStore.textSeats = testSeat;
-                    reservationStore.amount = data.amount;
-                    this.qr = data?.qr
+                const paymentConfirmed = data && data.status !== false && data.payment_status !== false && data.paid !== false
+                if (!paymentConfirmed) {
+                    modalStore.SET_PAY_COMPLETED_MODAL(false)
+                    modalStore.SET_PAID_NOT_SUCESS_MODAL(true)
                     modalStore.TOGGLE_PRELOADER_MODAL()
-                    modalStore.SET_PAY_COMPLETED_MODAL(true)
+                    return
                 }
+
+                const testSeat = operationStore.CREATE_TEXT_SEATS(data.seats, data.nameHall)
+                reservationStore.textSeats = testSeat
+                reservationStore.amount = data.amount
+                this.qr = data?.qr
+                modalStore.SET_PAID_NOT_SUCESS_MODAL(false)
+                modalStore.SET_PAY_COMPLETED_MODAL(true)
 
 
             }
@@ -121,7 +137,7 @@ export const usePaidStore = defineStore('Paid', {
                 console.log("sheduleERR", e);
             }
         },
-        async SET_PUBLISHED_PAID_NOT_SELECT(val) {
+        async SET_PUBLISHED_PAID_NOT_SELECT(val: PaymentRegistrationPayload) {
             const modalStore = useModalStore()
             modalStore.TOGGLE_PRELOADER_MODAL()
             try {

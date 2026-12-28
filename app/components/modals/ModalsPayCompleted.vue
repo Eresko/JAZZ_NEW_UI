@@ -1,43 +1,29 @@
 <script setup lang="ts">
-import { reactive, watchEffect, computed, ref } from 'vue'
+import { reactive, watchEffect, watch, computed, ref } from 'vue'
+import { renderSVG } from 'uqr'
 import { useRouter } from 'vue-router'
-import QRCode from 'qrcode'
 import { useAutorizationStore } from '@/store/autorization'
 import { useReservationStore } from '@/store/reservation'
 import { usePaidStore } from '@/store/paid'
 import { useModalStore } from '@/store/modals'
 import { useOptionsStore } from '@/store/options'
 import { useSelectedSeatStore } from '@/store/selectedSeat'
-import { useCurrentScheduleStore } from '@/store/currentSchedule'
+import { useCurrentScheduleStore  } from '@/store/currentSchedule'
 import { useTicketStore } from '@/store/tickets'
-
-const currentScheduleStore = useCurrentScheduleStore()
-const autorizationStore = useAutorizationStore()
-const reservationStore = useReservationStore()
-const modalStore = useModalStore()
-const paidStore = usePaidStore()
-const optionsStore = useOptionsStore()
-const selectedSeatStore = useSelectedSeatStore()
+const currentScheduleStore  = useCurrentScheduleStore();
+const autorizationStore = useAutorizationStore();
+const reservationStore = useReservationStore();
+const modalStore = useModalStore();
+const paidStore = usePaidStore();
+const optionsStore = useOptionsStore();
+const selectedSeatStore  = useSelectedSeatStore();
 const ticketStore = useTicketStore()
-
-const film = reactive({
-  name: '',
-  date: '',
-  performanceId: 0,
-  price: 0,
-  time: '',
-  selectedSeat: [],
-  selectedSeatCount: 0,
-  zal: '',
-})
-
+const film = reactive({name:"",date:"",performanceId:0,price:0,time:"",selectedSeat: [],selectedSeatCount:0,zal:""});
 const router = useRouter()
-const textSeat = ref()
-const amount = ref()
-const qrSvg = ref('')
-
+const textSeat = ref();
+const amount = ref();
 watchEffect(() => {
-  if (modalStore.modalsPayCompleted && reservationStore.textSeats) {
+  if ((modalStore.modalsPayCompleted) && (reservationStore.textSeats)){
     if (typeof reservationStore.name == 'undefined') {
       return
     }
@@ -51,54 +37,27 @@ watchEffect(() => {
     })
   }
 })
-
 const auth = computed(() => {
   return autorizationStore.token != null
 })
-
-const qr = computed(() => {
-  return paidStore?.qr
-})
-
-watchEffect(async () => {
-  if (!qr.value) {
-    qrSvg.value = ''
-    return
-  }
-
-  try {
-    qrSvg.value = await QRCode.toString(String(qr.value), {
-      type: 'svg',
-      margin: 1,
-      width: 200,
-      color: {
-        dark: '#000000',
-        light: '#ffffff',
-      },
-    })
-  } catch (e) {
-    console.error('Ошибка генерации QR-кода:', e)
-    qrSvg.value = ''
-  }
-})
-
+const qr = computed(() => paidStore?.qr)
+const qrSvg = computed(() => qr.value ? renderSVG(qr.value, { border: 2 }) : "")
 const toggleModal = () => {
   optionsStore.SET_TICKETS(true)
   modalStore.TOGGLE_PAY_COMPLETED_MODAL()
   let query = {
-    currentPageReservation: 1,
-    search: '',
+    "currentPageReservation" : 1,
+    "search": ''
   }
-  console.log('AUTH', auth)
+  console.log("AUTH",auth)
   if (!auth.value) {
-    setTimeout(router.push, 300, `/`)
+    setTimeout(router.push,300,`/`);
     return
   }
   ticketStore.FETCH_TICKETS(query)
-  setTimeout(router.push, 300, `/personalarea`)
+  setTimeout(router.push,300,`/personalarea`);
 }
 </script>
-
 <template>
   <modalsBaseModal :show="modalStore.modalsPayCompleted" title="Билеты успешно куплены" @close="toggleModal" width="350px">
     <div class="modals__form">
@@ -109,9 +68,9 @@ const toggleModal = () => {
       <div class="modals__form-field">
         <label class="modals__form-label">Дата:</label>
         <span class="modals__form-info">
-          {{ film.date }} <br>
-          Время: {{ film.time }}
-        </span>
+            {{ film.date }} <br>
+            Время: {{ film.time }}
+          </span>
       </div>
       <div class="modals__form-field">
         <label class="modals__form-label">Выбранные места:</label>
@@ -119,42 +78,33 @@ const toggleModal = () => {
       </div>
       <div class="modals__form-total">
         <span>Стоимость:</span>
-        <span>{{ amount }} ₽</span>
+        <span>{{ amount }}	&#8381;</span>
       </div>
-      <div v-if="qrSvg" class="qr">
-        <div class="qr__code" v-html="qrSvg" />
+      <div v-if="qr" class="qr">
+        <div class="qr-code" v-html="qrSvg"></div>
         <span>сделайте скриншот</span>
       </div>
     </div>
   </modalsBaseModal>
 </template>
 
+
+
+
+
+
 <style lang="scss" scoped>
 .qr {
+  .qr-code { width: 220px; height: 220px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; }
+  .qr-code :deep(svg) { display: block; width: 100%; height: 100%; }
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  gap: 12px;
-
-  &__code {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #ffffff;
-    padding: 12px;
-    border-radius: 8px;
-
-    :deep(svg) {
-      display: block;
-      width: 200px;
-      height: 200px;
-    }
-  }
 }
-
 .modals {
   &__footer {
+
     margin-top: 20px;
     display: flex;
     justify-content: center;
@@ -195,7 +145,7 @@ const toggleModal = () => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 24px;
+    margin-bottom: 60px;
     & > *:first-child {
       font-size: 15px;
       font-weight: 300;
@@ -215,3 +165,4 @@ const toggleModal = () => {
   }
 }
 </style>
+
