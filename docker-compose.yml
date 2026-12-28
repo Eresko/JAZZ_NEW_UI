@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  nuxt-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: JAZZ_NEW_UI
+    restart: always
+    ports:
+      - "4031:3000"
+    environment:
+      - NODE_ENV=production
+      - NUXT_PUBLIC_API_BASE=https://proxy2.jazzcinema.ru/api/
+      - APP_TYPE="PROD"
+    networks:
+      - app-network
+    env_file:
+      - .env
+networks:
+  app-network:
+    driver: bridge

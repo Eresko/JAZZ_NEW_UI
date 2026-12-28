@@ -1,30 +1,70 @@
 <script setup lang="ts">
-import { reactive, watchEffect, watch, computed, ref } from 'vue'
+import { ref, watchEffect } from 'vue'
+import QRCode from 'qrcode'
 import { useModalStore } from '@/store/modals'
 import { useOptionsStore } from '@/store/options'
-const modalStore = useModalStore();
+
+const modalStore = useModalStore()
 const optionsStore = useOptionsStore()
+
+const qrSvg = ref('')
 
 const toggleModal = () => {
   modalStore.TOGGLE_QR_MODAL()
 }
 
+watchEffect(async () => {
+  const payload = optionsStore.GET_URL_QR
 
+  if (!payload) {
+    qrSvg.value = ''
+    return
+  }
+
+  try {
+    qrSvg.value = await QRCode.toString(String(payload), {
+      type: 'svg',
+      margin: 1,
+      width: 240,
+      color: {
+        dark: '#000000',
+        light: '#ffffff',
+      },
+    })
+  } catch (e) {
+    console.error('Ошибка генерации QR-кода:', e)
+  }
+})
 </script>
+
 <template>
   <modalsBaseModal :show="modalStore.qrModal" title="БИЛЕТ" @close="toggleModal" width="350px">
     <div class="modals__form">
-      <img :src="optionsStore.GET_URL_QR">
+      <div v-if="qrSvg" class="qr-container" v-html="qrSvg" />
     </div>
   </modalsBaseModal>
 </template>
 
-
-
 <style lang="scss" scoped>
+.qr-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #ffffff;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 0 auto;
+  width: fit-content;
+
+  :deep(svg) {
+    display: block;
+    width: 240px;
+    height: 240px;
+  }
+}
+
 .modals {
   &__footer {
-
     margin-top: 20px;
     display: flex;
     justify-content: center;

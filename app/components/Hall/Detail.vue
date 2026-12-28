@@ -54,7 +54,8 @@ const props = defineProps({
 );
 const salesAllowed = computed(() => {
   let film = currentScheduleStore.GET_FETCH_CURRENT_SCHEDULE
-  if (film.isPublicSellable) {
+  const schedule = currentScheduleStore.schedule
+  if ((film.isPublicSellable) || (schedule.isSellable)) {
     return true
   }
   return privelegePerformanceStore.privelege_performance?.salesAllowed ?? false

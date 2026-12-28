@@ -46,7 +46,7 @@ const paidMoney = () => {
     zalId: parseInt(currentScheduleStore.schedule.StructureElementID),
     selectIds: ids,
     datePerformance: film.date,
-    dev: true
+    dev: false
   }
 
   paidStore.SET_PAID_NOT_SELECT(query)
